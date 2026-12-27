@@ -4,6 +4,50 @@ import Setup
 import Testing
 
 @Suite struct `Setup.Agent Tests` {
+    @Test(arguments: ["a\u{0}b", "a\nb", "a/b"]) func `an agent whose label cannot name a file is left for a person`(label: String) async throws {
+        try await scratch { home in
+            let calls = Calls()
+            let agent = Setup.Agent(label, runs: ["/bin/true"], start: .always, kind: "Background", log: "/tmp/log")
+            let differences = agent.differences(on: calls.machine(home: home))
+            #expect(differences.map(\.text) == ["start an agent \(label): the label cannot name a file"])
+            #expect(Setup.Report.plan([Setup.Step("agent") { differences }]) { _ in }.left == 1)
+            #expect(calls.all.isEmpty)
+        }
+    }
+
+    @Test func `an agent states all it was given, in the keys of launchd`() {
+        var agent = Setup.Agent("a", runs: ["/bin/b", "c"], start: .always, kind: "Standard", log: "/log")
+        agent.directory = "/work"
+        agent.isGentle = true
+        #expect(
+            agent.list
+                == .dictionary([
+                    ("Label", "a"), ("ProgramArguments", ["/bin/b", "c"]), ("WorkingDirectory", "/work"), ("RunAtLoad", true), ("KeepAlive", true),
+                    ("ProcessType", "Standard"), ("LowPriorityIO", true), ("StandardOutPath", "/log"), ("StandardErrorPath", "/log"),
+                ])
+        )
+        agent = Setup.Agent("a", runs: [], start: .daily(hour: 4, minute: 30), kind: "Background", log: "/log")
+        agent.environment = [(name: "PATH", value: "/bin")]
+        #expect(
+            agent.list
+                == .dictionary([
+                    ("Label", "a"), ("ProgramArguments", []), ("EnvironmentVariables", .dictionary([("PATH", "/bin")])),
+                    ("StartCalendarInterval", .dictionary([("Hour", 4), ("Minute", 30)])), ("ProcessType", "Background"),
+                    ("StandardOutPath", "/log"), ("StandardErrorPath", "/log"),
+                ])
+        )
+    }
+
+    @Test func `a file that holds no agent is written anew`() async throws {
+        try await scratch { home in
+            let machine = Calls().machine(home: home)
+            try machine.write("no list", to: machine.path("Library/LaunchAgents/a.plist"))
+            let agent = Setup.Agent("a", runs: ["/bin/b"], start: .always, kind: "Standard", log: "/log")
+            #expect(await Setup.Report.apply([Setup.Step("agent") { agent.differences(on: machine) }]) { _ in }.repaired == 1)
+            #expect(agent.differences(on: machine).isEmpty)
+        }
+    }
+
     @Test func `an agent is written once, and started when it does not run`() async throws {
         try await scratch { home in
             let calls = Calls()

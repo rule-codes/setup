@@ -19,14 +19,15 @@ extension Setup {
 }
 
 extension Setup.Product {
+    private var manifest: File.Path { package / "Package.swift" }
+
     public var age: Age {
         guard let built = Self.written(path) else { return .missing }
-        let manifest = File.Path(stringLiteral: "\(package)/Package.swift")
-        let sources = File.Directory(File.Path(stringLiteral: "\(package)/Sources"))
-        var isOlder = Self.written(manifest).map { $0 > built } ?? false
+        let sources = File.Directory(package / "Sources")
+        var isOlder = Self.written(manifest).map { $0 > built } == true
         do throws(File.Directory.Walk.Error) {
             try sources.walk.files { file in
-                isOlder = isOlder || Self.written(file.path).map { $0 > built } ?? false
+                isOlder = isOlder || Self.written(file.path).map { $0 > built } == true
                 return isOlder ? .break : .continue
             }
         } catch {
@@ -44,7 +45,7 @@ extension Setup.Product {
     }
 
     public func differences(on machine: Setup.Machine) -> [Setup.Difference] {
-        guard File.System.Stat.exists(at: File.Path(stringLiteral: "\(package)/Package.swift")) else { return [] }
+        guard File.System.Stat.exists(at: manifest) else { return [] }
         let reason: Swift.String
         switch age {
         case .current: return []
@@ -63,7 +64,8 @@ extension Setup.Product {
     private func install(on machine: Setup.Machine) throws(Setup.Failure) {
         let build = ["swift", "build", "-c", "release", "--package-path", "\(package)"]
         try machine.perform(machine.builder + build + ["--product", name])
-        let folder = machine.program.run(build + ["--show-bin-path"]).output.split(separator: "\n").last ?? ""
+        let folder = machine.program.run(build + ["--show-bin-path"]).output.split(separator: "\n").last
+        guard let folder else { throw Setup.Failure("swift build names no folder for \(name)") }
         try machine.make(parentOf: path)
         try machine.perform(["/usr/bin/install", "-m", "0755", "\(folder)/\(name)", "\(path).new"])
         if isKept, File.System.Stat.exists(at: path) {

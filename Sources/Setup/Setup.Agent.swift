@@ -50,7 +50,10 @@ extension Setup.Agent {
     }
 
     public func differences(on machine: Setup.Machine) -> [Setup.Difference] {
-        let path = machine.path("Library/LaunchAgents/\(label).plist")
+        guard let file = Self.file(of: label) else {
+            return [Setup.Difference("start an agent \(label): the label cannot name a file", .hand)]
+        }
+        let path = machine.path("Library/LaunchAgents") / file
         let domain = "gui/\(machine.program.run(["/usr/bin/id", "-u"]).output.prefix(while: \.isNumber))"
         guard Self.list(at: path, on: machine).map(Self.ordered) == Self.ordered(list) else {
             return [
@@ -71,6 +74,14 @@ extension Setup.Agent {
                 .repair { () throws(Setup.Failure) in try machine.perform(["/bin/launchctl", "bootstrap", domain, "\(path)"]) }
             )
         ]
+    }
+
+    private static func file(of label: Swift.String) -> File.Path.Component? {
+        do throws(File.Path.Component.Error) {
+            return try File.Path.Component("\(label).plist")
+        } catch {
+            return nil
+        }
     }
 
     private static func list(at path: File.Path, on machine: Setup.Machine) -> Plist? {

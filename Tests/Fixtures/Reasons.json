@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/Setup/Setup.Agent.swift Setup.Agent.xml unrun",
+    "digest": "a6224132380fd44d",
+    "claim": "unreachable",
+    "reason": "Plist.Serialize.xml refuses only an integer past 64 bits and a date it cannot write. Setup.Agent.list, which xml() writes, holds texts, true, and the hour and minute of Setup.Agent.Start.daily, both Int64, and no date. The serializer throws, so the compiler asks for the catch.",
+    "writer": 9615
+  }
+]

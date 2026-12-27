@@ -37,8 +37,12 @@ extension Setup.Machine {
         guard output.succeeded else { throw Setup.Failure(output.exit) }
     }
 
-    public func path(_ relative: Swift.String) -> File.Path {
-        File.Path(stringLiteral: "\(home.path)/\(relative)")
+    public func path(_ relative: File.Path) -> File.Path {
+        Self.path(relative, below: home)
+    }
+
+    private static func path(_ path: File.Path, below folder: File.Directory) -> File.Path {
+        .joining(folder.path.view, separator: path.isAbsolute ? nil : File.Path.Component.separator, path.view)
     }
 
     public func text(at path: File.Path) -> Swift.String? {
@@ -60,7 +64,7 @@ extension Setup.Machine {
 
     public func keep(_ path: File.Path) throws(Setup.Failure) {
         guard File.System.Stat.exists(at: path) || File.System.Stat.isSymlink(at: path) else { return }
-        let destination = File.Path(stringLiteral: "\(backup.path)\(path)")
+        let destination = Self.path(path, below: backup)
         try make(parentOf: destination)
         do throws(File.System.Move.Error) {
             try File.System.Move.move(from: path, to: destination)

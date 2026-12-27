@@ -20,6 +20,23 @@ import Testing
         }
     }
 
+    @Test func `a link that cannot be made is left for a person`() async throws {
+        try await scratch { home in
+            let machine = Calls().machine(home: home)
+            let link = Setup.Link(machine.path("\(String(repeating: "a", count: 300))"), to: machine.path("b"))
+            #expect(await Setup.Report.apply([Setup.Step("link") { link.differences(on: machine) }]) { _ in }.left == 1)
+        }
+    }
+
+    @Test func `only a link whose target is gone is dangling`() async throws {
+        try await scratch { home in
+            let machine = Calls().machine(home: home)
+            try machine.write("", to: machine.path("skills/file"))
+            _ = await Setup.Report.apply([Setup.Step("link") { Setup.Link(machine.path("skills/good"), to: machine.path("skills/file")).differences(on: machine) }]) { _ in }
+            #expect(Setup.Link.dangling(in: machine.path("skills"), on: machine).isEmpty)
+        }
+    }
+
     @Test func `a link whose target is gone goes to the backup folder`() async throws {
         try await scratch { home in
             let machine = Calls().machine(home: home)

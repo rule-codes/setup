@@ -15,7 +15,7 @@ extension Setup {
 
 extension Setup.Clone {
     public func differences(on machine: Setup.Machine) -> [Setup.Difference] {
-        guard !File.System.Stat.exists(at: File.Path(stringLiteral: "\(path)/.git")) else { return [] }
+        guard !File.System.Stat.exists(at: path / ".git") else { return [] }
         return [
             Setup.Difference(
                 "git clone \(address) \(path)",
