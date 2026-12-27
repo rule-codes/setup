@@ -20,7 +20,11 @@ import Testing
             try machine.write(try turned.serialize.xml(), to: path)
             #expect(made.differences(on: machine).isEmpty)
             let stopped = calls.machine(home: home) { $0.contains("print") ? nil : "501" }
-            #expect(made.differences(on: stopped).count == 1)
+            #expect(await Setup.Report.apply([Setup.Step("agent") { made.differences(on: stopped) }]) { _ in }.repaired == 1)
+            #expect(calls.all.last == ["/bin/launchctl", "bootstrap", "gui/501", "\(path)"])
+            var gentle = made
+            gentle.isGentle = true
+            #expect(made != gentle)
         }
     }
 }
