@@ -20,7 +20,9 @@ import Testing
             )
             try machine.write("", to: product.path)
             #expect(product.age == .current)
-            try machine.write("changed", to: machine.path("package/Sources/tool/main.swift"))
+            for _ in 0..<10_000 where product.age == .current {
+                try machine.write("changed", to: machine.path("package/Sources/tool/main.swift"))
+            }
             #expect(product.age == .older)
         }
     }

@@ -18,11 +18,11 @@ extension Setup.Report {
                 switch difference.remedy {
                 case .repair:
                     say("would: \(difference.text)")
-                    report.left += .one
+                    report.left = report.left.add.saturating(.one)
 
                 case .hand:
                     say("MANUAL: \(difference.text)")
-                    report.left += .one
+                    report.left = report.left.add.saturating(.one)
 
                 case .none:
                     say("info: \(difference.text)")
@@ -41,15 +41,15 @@ extension Setup.Report {
                     do throws(Setup.Failure) {
                         try await repair()
                         say("done: \(difference.text)")
-                        report.repaired += .one
+                        report.repaired = report.repaired.add.saturating(.one)
                     } catch {
                         say("MANUAL: \(difference.text) failed: \(error)")
-                        report.left += .one
+                        report.left = report.left.add.saturating(.one)
                     }
 
                 case .hand:
                     say("MANUAL: \(difference.text)")
-                    report.left += .one
+                    report.left = report.left.add.saturating(.one)
 
                 case .none:
                     say("info: \(difference.text)")
