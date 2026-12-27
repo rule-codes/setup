@@ -72,3 +72,5 @@ extension Setup.Product {
         try machine.perform(["/bin/mv", "-f", "\(path).new", "\(path)"])
     }
 }
+
+extension Setup.Product: Swift.Hashable {}

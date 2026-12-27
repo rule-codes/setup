@@ -4,3 +4,5 @@ extension Setup.Agent {
         case always
     }
 }
+
+extension Setup.Agent.Start: Swift.Hashable {}

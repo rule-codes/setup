@@ -26,3 +26,5 @@ extension Setup.Clone {
         ]
     }
 }
+
+extension Setup.Clone: Swift.Hashable {}

@@ -59,3 +59,5 @@ extension Setup.Report {
         return report
     }
 }
+
+extension Setup.Report: Swift.Hashable {}

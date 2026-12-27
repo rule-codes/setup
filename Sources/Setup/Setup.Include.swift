@@ -39,3 +39,5 @@ extension Setup.Include {
         ]
     }
 }
+
+extension Setup.Include: Swift.Hashable {}

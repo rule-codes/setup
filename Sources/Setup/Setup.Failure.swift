@@ -11,3 +11,5 @@ extension Setup {
 extension Setup.Failure: CustomStringConvertible {
     public var description: Swift.String { reason }
 }
+
+extension Setup.Failure: Swift.Hashable {}

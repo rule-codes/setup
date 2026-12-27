@@ -50,3 +50,5 @@ extension Setup.Link {
         }
     }
 }
+
+extension Setup.Link: Swift.Hashable {}
