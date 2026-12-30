@@ -18,12 +18,12 @@ import Testing
     @Test func `a path is below the home folder, and what is kept stands below the backup folder by its whole path`() async throws {
         try await scratch { home in
             let machine = Calls().machine(home: home)
-            #expect(machine.path("a/b").string == "\(home.path)/a/b")
-            #expect(machine.path("/a").string == "\(home.path)/a")
+            #expect(machine.path("a/b").string == whole("\(home.path)/a/b").string)
+            #expect(machine.path("/a").string == whole("\(home.path)/a").string)
             try machine.write("mine", to: machine.path("a/b"))
             try machine.keep(machine.path("a/b"))
             #expect(machine.text(at: machine.path("a/b")) == nil)
-            #expect(machine.text(at: "\(machine.backup.path)\(home.path)/a/b") == "mine")
+            #expect(machine.text(at: below(machine.backup, "\(home.path)/a/b")) == "mine")
         }
     }
 
@@ -33,8 +33,8 @@ import Testing
                 Process.Output(status: .exited(code: 3), stderr: input.configuration.arguments.contains("loud") ? Array("one\ntwo\n".utf8) : [])
             }
             let machine = Setup.Machine(home: home, backup: home, program: Process.Program(running: running, path: ["/bin"]))
-            #expect(throws: Setup.Failure("one\ntwo")) { try machine.perform(["loud"]) }
-            #expect(throws: Setup.Failure("exit status 3")) { try machine.perform(["quiet"]) }
+            #expect(throws: Setup.Failure("one\ntwo")) { try machine.perform(["/bin/say", "loud"]) }
+            #expect(throws: Setup.Failure("exit status 3")) { try machine.perform(["/bin/say", "quiet"]) }
         }
     }
 
@@ -44,7 +44,7 @@ import Testing
             try machine.write("", to: machine.path("file"))
             #expect(throws: Setup.Failure.self) { try machine.write("", to: machine.path("file/a")) }
             #expect(throws: Setup.Failure.self) { try machine.make(parentOf: machine.path("file/a/b")) }
-            try machine.write("", to: "\(machine.backup.path)\(home.path)/file/kept")
+            try machine.write("", to: below(machine.backup, "\(home.path)/file/kept"))
             #expect(throws: Setup.Failure.self) { try machine.keep(machine.path("file")) }
             #expect(machine.text(at: machine.path("file"))?.isEmpty == true)
             #expect(machine.entries(of: machine.path("file")).isEmpty)

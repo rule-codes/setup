@@ -15,7 +15,7 @@ import Testing
             #expect(machine.text(at: machine.path(".zshrc")) == "theirs")
             #expect(await Setup.Report.apply([step]) { _ in }.repaired == 1)
             #expect(machine.text(at: machine.path(".zshrc")) == "mine")
-            #expect(machine.text(at: "\(machine.backup.path)\(machine.path(".zshrc"))") == "theirs")
+            #expect(machine.text(at: below(machine.backup, machine.path(".zshrc"))) == "theirs")
             #expect(step.differences().isEmpty)
         }
     }

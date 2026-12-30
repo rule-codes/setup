@@ -42,7 +42,12 @@ extension Setup.Machine {
     }
 
     private static func path(_ path: File.Path, below folder: File.Directory) -> File.Path {
-        .joining(folder.path.view, separator: path.isAbsolute ? nil : File.Path.Component.separator, path.view)
+        #if os(Windows)
+            let relative = File.Path(stringLiteral: path.string.filter { $0 != ":" })
+            return File.Path.joining(folder.path.view, separator: File.Path.Component.separator, relative.view).normalized
+        #else
+            return .joining(folder.path.view, separator: path.isAbsolute ? nil : File.Path.Component.separator, path.view)
+        #endif
     }
 
     public func text(at path: File.Path) -> Swift.String? {

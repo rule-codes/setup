@@ -11,7 +11,7 @@ import Testing
             _ = await Setup.Report.apply([Setup.Step("link") { Setup.Link(include.path, to: machine.path("target")).differences(on: machine) }]) { _ in }
             #expect(await Setup.Report.apply([Setup.Step("include") { include.differences(on: machine) }]) { _ in }.repaired == 1)
             #expect(Setup.Link.target(of: include.path) == nil)
-            #expect(Setup.Link.target(of: "\(machine.backup.path)\(include.path)") == machine.path("target"))
+            #expect(Setup.Link.target(of: below(machine.backup, include.path)) == machine.path("target"))
             #expect(machine.text(at: include.path) == "source a\n")
         }
     }
