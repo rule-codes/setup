@@ -28,6 +28,7 @@ let package = Package(
             name: "Setup Tests",
             dependencies: [
                 .target(name: "Setup"),
+                .product(name: "File System", package: "file-system"),
                 .product(name: "File System Test Support", package: "file-system"),
                 .product(name: "Plist", package: "plist"),
                 .product(name: "Process", package: "process"),
