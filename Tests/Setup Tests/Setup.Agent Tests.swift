@@ -1,3 +1,4 @@
+import File_System
 import File_System_Test_Support
 import Plist
 import Setup
@@ -16,24 +17,26 @@ import Testing
     }
 
     @Test func `an agent states all it was given, in the keys of launchd`() {
-        var agent = Setup.Agent("a", runs: ["/bin/b", "c"], start: .always, kind: "Standard", log: "/log")
-        agent.directory = "/work"
+        let directory: File.Path = "/work"
+        let log: File.Path = "/log"
+        var agent = Setup.Agent("a", runs: ["/bin/b", "c"], start: .always, kind: "Standard", log: log)
+        agent.directory = directory
         agent.isGentle = true
         #expect(
             agent.list
                 == .dictionary([
-                    ("Label", "a"), ("ProgramArguments", ["/bin/b", "c"]), ("WorkingDirectory", "/work"), ("RunAtLoad", true), ("KeepAlive", true),
-                    ("ProcessType", "Standard"), ("LowPriorityIO", true), ("StandardOutPath", "/log"), ("StandardErrorPath", "/log"),
+                    ("Label", "a"), ("ProgramArguments", ["/bin/b", "c"]), ("WorkingDirectory", .string("\(directory)")), ("RunAtLoad", true), ("KeepAlive", true),
+                    ("ProcessType", "Standard"), ("LowPriorityIO", true), ("StandardOutPath", .string("\(log)")), ("StandardErrorPath", .string("\(log)")),
                 ])
         )
-        agent = Setup.Agent("a", runs: [], start: .daily(hour: 4, minute: 30), kind: "Background", log: "/log")
+        agent = Setup.Agent("a", runs: [], start: .daily(hour: 4, minute: 30), kind: "Background", log: log)
         agent.environment = [(name: "PATH", value: "/bin")]
         #expect(
             agent.list
                 == .dictionary([
                     ("Label", "a"), ("ProgramArguments", []), ("EnvironmentVariables", .dictionary([("PATH", "/bin")])),
                     ("StartCalendarInterval", .dictionary([("Hour", 4), ("Minute", 30)])), ("ProcessType", "Background"),
-                    ("StandardOutPath", "/log"), ("StandardErrorPath", "/log"),
+                    ("StandardOutPath", .string("\(log)")), ("StandardErrorPath", .string("\(log)")),
                 ])
         )
     }
