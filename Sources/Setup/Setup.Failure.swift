@@ -1,5 +1,5 @@
 extension Setup {
-    public struct Failure: Swift.Error, Equatable, Sendable {
+    public struct Failure: Swift.Error, Equatable {
         public let reason: Swift.String
 
         public init(_ reason: Swift.String) {
