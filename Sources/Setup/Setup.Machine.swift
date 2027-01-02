@@ -59,7 +59,7 @@ extension Setup.Machine {
     }
 
     public func write(_ text: Swift.String, to path: File.Path) throws(Setup.Failure) {
-        let bytes = text.utf8.map { Byte(bitPattern: $0) }
+        let bytes = [Byte](utf8: text)
         do throws(File.System.Write.Atomic.Error) {
             try File.System.Write.Atomic.write(bytes.span, to: path, intermediates: .created)
         } catch {
